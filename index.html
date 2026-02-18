@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para Fátima 🌌 Explosión de burbujas</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            margin: 0; overflow: hidden; font-family: 'Segoe UI', sans-serif;
+            background: radial-gradient(circle at top, #ff9ac4, #ff4e8a, #c9184a);
+            color: white; text-align: center; height: 100vh; width: 100vw; position: relative;
+        }
+
+        /* CUENTA REGRESIVA */
+        #count { font-size: 5em; margin-top: 20%; text-shadow: 0 0 25px white; }
+
+        /* CAJA 3D */
+        .scene { 
+            width: 220px; 
+            height: 220px; 
+            margin: 15% auto; 
+            perspective: 800px; 
+            display: none; 
+            animation: sceneAppear 0.8s ease-out;
+        }
+        
+        @keyframes sceneAppear {
+            0% { opacity: 0; transform: scale(0.5); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        
+        .box { 
+            width: 100%; 
+            height: 100%; 
+            position: relative; 
+            transform-style: preserve-3d; 
+            transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+            cursor: pointer; 
+        }
+        
+        .face { 
+            position: absolute; 
+            width: 100%; 
+            height: 100%; 
+            background: #ff3d7f; 
+            border-radius: 20px; 
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.3);
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            font-size: 2rem; 
+            font-weight: bold; 
+            color: white; 
+            text-shadow: 2px 2px 5px black;
+            backface-visibility: visible;
+            transition: all 0.3s ease;
+        }
+        
+        .front { 
+            transform: translateZ(110px); 
+            background: #ff6fa5;
+            font-size: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .front span {
+            font-size: 1.8rem;
+            color: #fff3e0;
+            text-shadow: 0 0 15px #ffd700;
+        }
+        
+        .back { transform: rotateY(180deg) translateZ(110px); background: #ff4e8a; }
+        .left { transform: rotateY(-90deg) translateZ(110px); background: #ff3d7f; }
+        .right { transform: rotateY(90deg) translateZ(110px); background: #ff3d7f; }
+        .top { transform: rotateX(90deg) translateZ(110px); background: #ff8eb5; }
+        .bottom { transform: rotateX(-90deg) translateZ(110px); background: #c9184a; }
+
+        /* Frases bonitas para el cubo */
+        .love-phrases {
+            font-size: 1.2rem;
+            color: #fff5e6;
+            text-shadow: 0 0 10px #ffb3c6;
+            margin-top: 5px;
+            animation: phraseGlow 2s infinite alternate;
+        }
+        
+        @keyframes phraseGlow {
+            from { opacity: 0.7; text-shadow: 0 0 5px #ffb3c6; }
+            to { opacity: 1; text-shadow: 0 0 20px #ff69b4; }
+        }
+
+        /* Contador de clicks */
+        .click-counter {
+            position: fixed;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.5);
+            color: white;
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-size: 2rem;
+            font-weight: bold;
+            z-index: 50;
+            backdrop-filter: blur(4px);
+            border: 3px solid #ffb3c6;
+            display: none;
+        }
+
+        #main-message { 
+            font-size: 5em; 
+            display: none; 
+            animation: glow 2s infinite alternate, messageAppear 1s ease-out; 
+            margin-top: 5vh; 
+            font-weight: bold; 
+            text-transform: uppercase; 
+            letter-spacing: 8px; 
+        }
+        
+        @keyframes messageAppear {
+            0% { opacity: 0; transform: translateY(-50px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes glow { 
+            from { text-shadow: 0 0 10px #fff; } 
+            to { text-shadow: 0 0 30px #fff, 0 0 60px #ffd6e7; } 
+        }
+
+        /* JUEGO - CORAZONES */
+        .heart { 
+            position: absolute; 
+            font-size: 60px; 
+            cursor: pointer; 
+            animation: fall linear forwards; 
+            user-select: none; 
+            z-index: 10; 
+            filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.8));
+            transition: all 0.2s ease;
+            will-change: transform, opacity;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .heart:hover {
+            filter: drop-shadow(0 0 30px #ff99cc);
+            transform: scale(1.1);
+        }
+        
+        @keyframes fall { 
+            to { transform: translateY(110vh); opacity: 0; } 
+        }
+        
+        /* Mensaje "te amo" al hacer clic */
+        .love-message {
+            position: fixed;
+            color: #ffebf0;
+            font-size: 3rem;
+            font-weight: bold;
+            text-shadow: 0 0 30px #ff1493, 0 0 60px #ff69b4;
+            z-index: 1000;
+            pointer-events: none;
+            animation: loveFloat 1s ease-out forwards;
+            white-space: nowrap;
+        }
+        
+        @keyframes loveFloat {
+            0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5); }
+            100% { opacity: 0; transform: translate(-50%, -150%) scale(1.5); }
+        }
+        
+        .heart-magic {
+            position: fixed !important;
+            top: 50% !important;
+            left: 50% !important;
+            transform: translate(-50%, -50%) scale(8) !important;
+            animation: none !important;
+            z-index: 10000 !important;
+            transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.1), opacity 0.4s ease !important;
+            pointer-events: none;
+        }
+        
+        .heart-magic.fade-out {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(10);
+        }
+        
+        #score { 
+            position: fixed; 
+            top: 15px; 
+            left: 20px; 
+            font-size: 28px; 
+            background: rgba(0,0,0,0.2); 
+            padding: 8px 16px; 
+            border-radius: 40px; 
+            backdrop-filter: blur(2px); 
+            z-index: 20; 
+        }
+
+        /* BOTONES MUSICA */
+        #musicBtn, .secondary-music-btn {
+            position: fixed; 
+            bottom: 15px; 
+            right: 15px; 
+            padding: 12px 20px; 
+            border: 2px solid #ffb3c6;
+            border-radius: 30px; 
+            cursor: pointer; 
+            font-size: 16px; 
+            background: white; 
+            color: #c9184a;
+            font-weight: bold; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3); 
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+
+        /* GATITO MENSAJERO */
+        .cat-message { 
+            position: fixed; 
+            bottom: 70px; 
+            left: 20px; 
+            background: #ffb347; 
+            padding: 12px 20px 12px 60px; 
+            border-radius: 60px; 
+            color: #3d1f00; 
+            font-weight: bold; 
+            font-size: 1.2rem; 
+            box-shadow: 0 8px 0 #b15d1a; 
+            border: 3px solid #ffdead; 
+            z-index: 40; 
+            animation: cat-bounce 3s infinite ease-in-out; 
+            pointer-events: none; 
+        }
+        
+        .cat-message::before { 
+            content: "🐱"; 
+            font-size: 3.2rem; 
+            position: absolute; 
+            left: 8px; 
+            bottom: 2px; 
+        }
+        .cat-message span { 
+            background: #ffecaa; 
+            padding: 4px 12px; 
+            border-radius: 40px; 
+            margin: 0 4px; 
+            color: #a13f00; 
+            font-size: 1.5rem; 
+            border: 2px solid #ff8c42; 
+        }
+        @keyframes cat-bounce { 
+            0%, 100% { transform: translateY(0); } 
+            50% { transform: translateY(-6px); } 
+        }
+
+        /* ===== GALAXIA OPTIMIZADA 60FPS ===== */
+        .galaxy-overlay { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: radial-gradient(ellipse at 40% 50%, #0a0a2a 0%, #000 100%);
+            z-index: 9999; 
+            display: none; 
+            overflow: hidden; 
+            will-change: transform;
+        }
+        
+        /* Estrellas optimizadas */
+        .star-field {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transform: translateZ(0);
+        }
+        
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 0 8px white;
+            animation: twinkle 3s infinite alternate;
+            will-change: opacity, transform;
+        }
+        
+        @keyframes twinkle {
+            0% { opacity: 0.3; transform: scale(1); }
+            100% { opacity: 1; transform: scale(1.2); }
+        }
+        
+        /* Estrellas fugaces */
+        .shooting-star {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: radial-gradient(circle, #fffbc2, transparent);
+            border-radius: 50%;
+            box-shadow: 0 0 20px 4px #fcf7b0;
+            animation: shoot 1.5s linear forwards;
+            z-index: 2;
+            will-change: transform, opacity;
+        }
+        
+        @keyframes shoot {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(200px, 200px) scale(0.2); opacity: 0; }
+        }
+        
+        /* Nebulosa de fondo */
+        .nebula {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 40%, rgba(100, 50, 150, 0.2) 0%, transparent 40%),
+                        radial-gradient(circle at 70% 60%, rgba(200, 100, 200, 0.2) 0%, transparent 40%),
+                        radial-gradient(circle at 20% 80%, rgba(50, 100, 200, 0.15) 0%, transparent 40%);
+            filter: blur(20px);
+            mix-blend-mode: screen;
+            animation: nebulaDrift 30s infinite alternate;
+            will-change: transform, opacity;
+        }
+        
+        @keyframes nebulaDrift {
+            0% { transform: scale(1) rotate(0deg); opacity: 0.6; }
+            100% { transform: scale(1.1) rotate(3deg); opacity: 0.9; }
+        }
+        
+        /* Burbujas optimizadas */
+        .bubble-word {
+            position: absolute;
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #ffe9b0;
+            text-shadow: 0 0 15px #ff69b4;
+            padding: 15px 30px;
+            border-radius: 60px;
+            background: rgba(255, 105, 180, 0.15);
+            backdrop-filter: blur(4px);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 0 20px #ffb6c1;
+            cursor: pointer;
+            z-index: 10;
+            transition: transform 0.1s ease;
+            will-change: transform;
+            pointer-events: auto;
+        }
+        
+        .bubble-word:hover {
+            transform: scale(1.03);
+            background: rgba(255, 105, 180, 0.3);
+        }
+        
+        /* Explosión de burbuja */
+        .bubble-explosion {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle, #ff99ff, #ff1493);
+            border-radius: 50%;
+            box-shadow: 0 0 30px #ff69b4;
+            z-index: 1000;
+            animation: explode 0.5s ease-out forwards;
+            will-change: transform, opacity;
+        }
+        
+        @keyframes explode {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(3); opacity: 0; }
+        }
+        
+        .bubble-magic {
+            position: fixed !important;
+            top: 50% !important;
+            left: 50% !important;
+            transform: translate(-50%, -50%) scale(4) !important;
+            z-index: 10000 !important;
+            filter: drop-shadow(0 0 40px #ff99ff) !important;
+            transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 0.2s ease !important;
+            pointer-events: none;
+            background: rgba(255, 150, 200, 0.5);
+            border: 3px solid white;
+        }
+        
+        .bubble-magic.fade-out {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(6);
+        }
+
+        /* FINAL */
+        .final-message { 
+            background: rgba(255, 255, 255, 0.12); 
+            backdrop-filter: blur(10px); 
+            border: 3px solid rgba(255, 220, 240, 0.8); 
+            border-radius: 70px; 
+            padding: 40px 50px; 
+            max-width: 900px; 
+            margin: 0 20px; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5); 
+            font-size: 1.8rem; 
+            color: #fff4f9; 
+            z-index: 10002; 
+            animation: finalAppear 0.8s ease-out;
+        }
+        
+        @keyframes finalAppear {
+            0% { opacity: 0; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        
+        .signature { font-size: 2.8rem; margin-top: 30px; font-weight: bold; color: #ffffbb; }
+
+        .floating-heart-final { 
+            position: absolute; 
+            color: rgba(255, 255, 255, 0.7); 
+            animation: floatUp linear infinite; 
+            z-index: 10001; 
+            pointer-events: none; 
+        }
+        @keyframes floatUp { 
+            from { transform: translateY(110vh); opacity: 1; } 
+            to { transform: translateY(-10vh); opacity: 0; } 
+        }
+
+        #audio-container {
+            position: absolute;
+            top: -1000px;
+            left: -1000px;
+            width: 0;
+            height: 0;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .bubble-counter {
+            position: fixed;
+            top: 80px;
+            left: 20px;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 30px;
+            font-size: 1.3rem;
+            z-index: 10000;
+            backdrop-filter: blur(4px);
+            border: 2px solid #ffb3c6;
+        }
+        
+        /* Solución para móvil: evitar scroll */
+        html, body {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="audio-container">
+        <audio id="music1" preload="auto" loop>
+            <source src="Stephen Sanchez - Until I Found You (Official Video).mp3" type="audio/mpeg">
+        </audio>
+        <audio id="music2" preload="auto" loop>
+            <source src="CUCO - Lo Que Siento (Official Audio).mp3" type="audio/mpeg">
+        </audio>
+    </div>
+
+    <div id="count">3</div>
+    <div class="click-counter" id="clickCounter">Clicks: 0/17</div>
+
+    <div class="scene">
+        <div class="box" id="box">
+            <div class="face front" id="cubeCounter">
+                <div>Gira</div>
+                <div class="love-phrases" id="lovePhrase">❤️ eres mi luz ❤️</div>
+            </div>
+            <div class="face back"></div>
+            <div class="face left"></div>
+            <div class="face right"></div>
+            <div class="face top"></div>
+            <div class="face bottom"></div>
+        </div>
+    </div>
+
+    <h1 id="main-message">Te amo ❤️</h1>
+    <div id="score">❤️ 0</div>
+    <button id="musicBtn">🎵 Música 1</button>
+
+    <div class="cat-message" id="catGift">
+        agarra <span>12</span> corazones y desbloquea un regalo ✨
+    </div>
+
+    <!-- GALAXIA OPTIMIZADA -->
+    <div id="galaxyOverlay" class="galaxy-overlay">
+        <div class="nebula"></div>
+        <div class="star-field" id="starField"></div>
+        <div id="bubbleCounter" class="bubble-counter">Burbujas restantes: 21</div>
+        <div id="galaxyContent" style="width: 100%; height: 100%; position: relative; z-index: 20;"></div>
+    </div>
+
+    <script>
+        // --- VARIABLES GLOBALES ---
+        let score = 0;
+        let count = 3;
+        let gameActive = false;
+        let heartInterval;
+        let transitionInProgress = false;
+        
+        // Elementos del DOM
+        const countEl = document.getElementById('count');
+        const sceneEl = document.querySelector('.scene');
+        const boxEl = document.getElementById('box');
+        const cubeCounter = document.getElementById('cubeCounter');
+        const lovePhrase = document.getElementById('lovePhrase');
+        const clickCounter = document.getElementById('clickCounter');
+        const mainMessageEl = document.getElementById('main-message');
+        const scoreEl = document.getElementById('score');
+        const musicBtn = document.getElementById('musicBtn');
+        const catGift = document.getElementById('catGift');
+        const galaxyOverlay = document.getElementById('galaxyOverlay');
+        const galaxyContent = document.getElementById('galaxyContent');
+        const bubbleCounter = document.getElementById('bubbleCounter');
+        const starField = document.getElementById('starField');
+        
+        // Elementos de audio
+        const music1 = document.getElementById('music1');
+        const music2 = document.getElementById('music2');
+        
+        // Frases bonitas para el cubo
+        const phrases = [
+            "❤️ Te amo corazon ❤️",
+            "💕 mi razón de sonreír 💕",
+            "✨ mi niña bonita ✨",
+            "🌸 mi cielo 🌸",
+            "💖 te adoro 💖",
+            "🌟 mi princesa 🌟",
+            "💫 mi todo 💫",
+            "🌹 Angelito mio 🌹"
+        ];
+        
+        // Palabras bonitas
+        const sweetWords = [
+            "te amo", "bonita", "preciosa", "mi niña", "feliz 14", 
+            "hermosa", "mi sol", "tesoro", "mi vida", "princesa",
+            "corazón de melón", "inigualable", "reina", "linda", "bella",
+            "estrella", "dulzura", "amor eterno", "mi cielo", "cariño",
+            "adorada", "mi razón", "luz", "mi paz", "todo para mí"
+        ];
+
+        // Variables para el cubo
+        let clickCount = 0;
+        const maxClicks = 17;
+        let currentRotation = 0;
+
+        // --- FUNCIONES DE AUDIO ---
+        function playMusic(audioElement, button) {
+            const playPromise = audioElement.play();
+            if (playPromise !== undefined) {
+                playPromise.catch(error => {
+                    console.log('Error al reproducir audio:', error);
+                    document.addEventListener('click', function initPlay() {
+                        audioElement.play().catch(() => {});
+                        document.removeEventListener('click', initPlay);
+                    }, { once: true });
+                    // También para touch en móvil
+                    document.addEventListener('touchstart', function initPlayTouch() {
+                        audioElement.play().catch(() => {});
+                        document.removeEventListener('touchstart', initPlayTouch);
+                    }, { once: true });
+                });
+            }
+        }
+
+        function playMusic1() {
+            if (!music2.paused) music2.pause();
+            playMusic(music1, musicBtn);
+            musicBtn.textContent = "⏸ Música 1";
+        }
+
+        musicBtn.onclick = () => {
+            if (music1.paused) {
+                if (!music2.paused) music2.pause();
+                playMusic(music1, musicBtn);
+                musicBtn.textContent = "⏸ Música 1";
+            } else {
+                music1.pause();
+                musicBtn.textContent = "🎵 Música 1";
+            }
+        };
+        
+        // Soporte táctil para el botón de música
+        musicBtn.ontouchstart = (e) => {
+            e.preventDefault();
+            musicBtn.onclick();
+        };
+
+        music1.load();
+        music2.load();
+
+        // --- CUENTA REGRESIVA ---
+        let timer = setInterval(() => {
+            count--;
+            if (count > 0) {
+                countEl.textContent = count;
+                countEl.style.transform = 'scale(1.2)';
+                setTimeout(() => countEl.style.transform = 'scale(1)', 100);
+            } else {
+                clearInterval(timer);
+                countEl.textContent = "🎁";
+                countEl.style.animation = 'glow 1s infinite alternate';
+                
+                setTimeout(() => {
+                    countEl.style.display = "none";
+                    sceneEl.style.display = "block";
+                    clickCounter.style.display = 'block';
+                }, 1000);
+            }
+        }, 1000);
+
+        // --- FUNCIÓN PARA MOSTRAR "TE AMO" AL HACER CLIC EN CORAZÓN ---
+        function showLoveMessage(x, y) {
+            const msg = document.createElement('div');
+            msg.className = 'love-message';
+            msg.textContent = '❤️ te amo ❤️';
+            msg.style.left = x + 'px';
+            msg.style.top = y + 'px';
+            document.body.appendChild(msg);
+            
+            setTimeout(() => {
+                msg.remove();
+            }, 1000);
+        }
+
+        // --- FUNCIÓN PARA CREAR EXPLOSIÓN DE BURBUJA ---
+        function createBubbleExplosion(x, y) {
+            // Crear múltiples partículas para simular explosión
+            for (let i = 0; i < 8; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'bubble-explosion';
+                
+                // Posición base + desplazamiento aleatorio
+                particle.style.left = (x - 10 + (Math.random() * 20)) + 'px';
+                particle.style.top = (y - 10 + (Math.random() * 20)) + 'px';
+                
+                // Tamaño aleatorio
+                const size = 10 + Math.random() * 20;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                
+                // Color aleatorio
+                const hue = 300 + Math.random() * 60; // Rosa a morado
+                particle.style.background = `radial-gradient(circle, hsl(${hue}, 100%, 80%), hsl(${hue}, 100%, 50%))`;
+                
+                // Duración aleatoria
+                particle.style.animationDuration = (0.3 + Math.random() * 0.4) + 's';
+                
+                document.body.appendChild(particle);
+                
+                setTimeout(() => {
+                    particle.remove();
+                }, 800);
+            }
+        }
+
+        // --- GIRAR CUBO CON CLICKS Y FRASES BONITAS ---
+        function rotateCube() {
+            if (transitionInProgress || clickCount >= maxClicks) return;
+            
+            clickCount++;
+            currentRotation += 180;
+            boxEl.style.transform = `rotateX(${currentRotation}deg)`;
+            
+            clickCounter.textContent = `Clicks: ${clickCount}/${maxClicks}`;
+            
+            // Cambiar frase bonita en cada click
+            const randomPhrase = phrases[Math.floor(Math.random() * phrases.length)];
+            lovePhrase.textContent = randomPhrase;
+            
+            // Animación de la frase
+            lovePhrase.style.transform = 'scale(1.2)';
+            setTimeout(() => lovePhrase.style.transform = 'scale(1)', 150);
+            
+            if (clickCount < maxClicks) {
+                cubeCounter.querySelector('div:first-child').textContent = `+${clickCount}`;
+            }
+            
+            if (clickCount === maxClicks) {
+                cubeCounter.querySelector('div:first-child').textContent = '¡Abierto!';
+                lovePhrase.textContent = '💕 para siempre 💕';
+                completeOpening();
+            }
+        }
+
+        // Soporte táctil para el cubo
+        boxEl.onclick = rotateCube;
+        boxEl.ontouchstart = (e) => {
+            e.preventDefault();
+            rotateCube();
+        };
+
+        function completeOpening() {
+            transitionInProgress = true;
+            
+            boxEl.style.transition = 'transform 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.1)';
+            currentRotation += 720;
+            boxEl.style.transform = `rotateX(${currentRotation}deg)`;
+            
+            // Reproducir música 1 automáticamente
+            playMusic1();
+            
+            setTimeout(() => {
+                sceneEl.style.display = "none";
+                clickCounter.style.display = "none";
+                mainMessageEl.style.display = "block";
+                startGame();
+                transitionInProgress = false;
+            }, 1000);
+        }
+
+        // --- CREAR ESTRELLAS OPTIMIZADAS ---
+        function createStars() {
+            starField.innerHTML = '';
+            
+            for (let i = 0; i < 120; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = (Math.random() * 3 + 1) + 'px';
+                star.style.height = star.style.width;
+                star.style.animationDelay = Math.random() * 3 + 's';
+                star.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+                starField.appendChild(star);
+            }
+            
+            if (window.shootingStarInterval) clearInterval(window.shootingStarInterval);
+            window.shootingStarInterval = setInterval(() => {
+                if (galaxyOverlay.style.display === 'block') {
+                    const shooting = document.createElement('div');
+                    shooting.className = 'shooting-star';
+                    shooting.style.left = Math.random() * 60 + '%';
+                    shooting.style.top = Math.random() * 30 + '%';
+                    galaxyOverlay.appendChild(shooting);
+                    setTimeout(() => shooting.remove(), 1500);
+                }
+            }, 2000);
+        }
+
+        // --- INICIAR JUEGO DE CORAZONES ---
+        function startGame() {
+            if (gameActive) return;
+            gameActive = true;
+            
+            heartInterval = setInterval(() => {
+                if (score < 12 && !transitionInProgress) {
+                    const h = document.createElement("div");
+                    h.className = "heart"; 
+                    h.textContent = "💖";
+                    h.style.left = Math.random() * 90 + "vw";
+                    h.style.animationDuration = (3 + Math.random() * 2) + "s";
+                    h.style.fontSize = (Math.random() * 40 + 50) + 'px';
+                    
+                    // Función para manejar click/touch
+                    const handleHeartClick = function(event) {
+                        if (event) event.preventDefault();
+                        if (score < 12 && !transitionInProgress) {
+                            // Obtener coordenadas
+                            let clientX, clientY;
+                            if (event.touches) {
+                                clientX = event.touches[0].clientX;
+                                clientY = event.touches[0].clientY;
+                            } else {
+                                clientX = event.clientX;
+                                clientY = event.clientY;
+                            }
+                            
+                            // Mostrar "te amo" en la posición del clic
+                            showLoveMessage(clientX, clientY);
+                            
+                            score++;
+                            scoreEl.textContent = "❤️ " + score;
+                            
+                            if (score === 12) {
+                                transitionInProgress = true;
+                                const heart12 = this;
+                                
+                                heart12.style.animation = 'none';
+                                heart12.classList.add('heart-magic');
+                                
+                                setTimeout(() => {
+                                    heart12.classList.add('fade-out');
+                                    
+                                    setTimeout(() => {
+                                        heart12.remove();
+                                        createStars();
+                                        openGalaxy();
+                                        
+                                        catGift.innerHTML = `🎁 ¡BURBUJAS MÁGICAS! 🎁 <span>Haz clic en 21</span>`;
+                                        catGift.style.background = "#c87bff";
+                                        
+                                        transitionInProgress = false;
+                                    }, 400);
+                                }, 50);
+                                
+                            } else {
+                                this.style.transform = 'scale(1.3)';
+                                setTimeout(() => this.remove(), 100);
+                            }
+                        }
+                    };
+                    
+                    // Asignar eventos
+                    h.onclick = handleHeartClick;
+                    h.ontouchstart = handleHeartClick;
+                    
+                    document.body.appendChild(h);
+                    
+                    setTimeout(() => {
+                        if (h.parentNode && !transitionInProgress) h.remove();
+                    }, 6000);
+                }
+            }, 700);
+        }
+
+        // --- VARIABLES BURBUJAS OPTIMIZADAS ---
+        let bubblesToPop = 21;
+        let poppedCount = 0;
+        let galaxyActive = false;
+        let bubbleInterval;
+        let animationFrame;
+        let bubbles = [];
+        let lastFrameTime = 0;
+        const FPS_INTERVAL = 16;
+
+        // --- SONIDO POP ---
+        let audioContext;
+        let popBuffer;
+
+        function initAudio() {
+            if (audioContext) return;
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            const duration = 0.08;
+            const sampleRate = audioContext.sampleRate;
+            const buffer = audioContext.createBuffer(1, sampleRate * duration, sampleRate);
+            const channelData = buffer.getChannelData(0);
+            
+            for (let i = 0; i < buffer.length; i++) {
+                const t = i / sampleRate;
+                const freq = 600 - (t * 4000);
+                if (freq > 0) channelData[i] = Math.sin(2 * Math.PI * freq * t) * Math.exp(-t * 20);
+                else channelData[i] = 0;
+            }
+            popBuffer = buffer;
+        }
+
+        function playPopSound() {
+            if (!audioContext) initAudio();
+            if (audioContext && popBuffer) {
+                if (audioContext.state === 'suspended') audioContext.resume();
+                const source = audioContext.createBufferSource();
+                source.buffer = popBuffer;
+                source.connect(audioContext.destination);
+                source.start();
+            }
+        }
+
+        // --- CLASE BURBUJA OPTIMIZADA ---
+        class Bubble {
+            constructor(element, x, y, vx, vy) {
+                this.el = element;
+                this.x = x;
+                this.y = y;
+                this.vx = vx;
+                this.vy = vy;
+                this.updateDimensions();
+                this.lastUpdate = performance.now();
+            }
+            
+            updateDimensions() {
+                this.width = this.el.offsetWidth;
+                this.height = this.el.offsetHeight;
+                this.radius = Math.max(this.width, this.height) / 2;
+            }
+
+            update(now) {
+                const deltaTime = Math.min(FPS_INTERVAL, now - this.lastUpdate);
+                const factor = deltaTime / FPS_INTERVAL;
+                
+                this.x += this.vx * factor;
+                this.y += this.vy * factor;
+
+                if (this.x < this.radius) { this.x = this.radius; this.vx *= -1; }
+                if (this.x > window.innerWidth - this.radius) { this.x = window.innerWidth - this.radius; this.vx *= -1; }
+                if (this.y < this.radius) { this.y = this.radius; this.vy *= -1; }
+                if (this.y > window.innerHeight - this.radius) { this.y = window.innerHeight - this.radius; this.vy *= -1; }
+
+                this.el.style.transform = `translate(${this.x - this.radius}px, ${this.y - this.radius}px)`;
+                this.lastUpdate = now;
+            }
+        }
+
+        // --- CREAR BURBUJA ---
+        function createBubbleWithPhysics(container) {
+            const bubbleEl = document.createElement('div');
+            bubbleEl.className = 'bubble-word';
+            bubbleEl.textContent = sweetWords[Math.floor(Math.random() * sweetWords.length)];
+            
+            const size = 1.5 + Math.random() * 1.2;
+            bubbleEl.style.fontSize = size + 'rem';
+            
+            const radius = 50;
+            const startX = Math.random() * (window.innerWidth - 2 * radius) + radius;
+            const startY = Math.random() * (window.innerHeight - 2 * radius) + radius;
+            
+            const vx = (Math.random() * 1.5 + 0.5) * (Math.random() > 0.5 ? 1 : -1);
+            const vy = (Math.random() * 1.5 + 0.5) * (Math.random() > 0.5 ? 1 : -1);
+            
+            bubbleEl.style.left = '0';
+            bubbleEl.style.top = '0';
+            bubbleEl.style.transform = `translate(${startX - radius}px, ${startY - radius}px)`;
+            
+            // Función para manejar click/touch en burbuja
+            const handleBubbleClick = function(e) {
+                if (e) e.preventDefault();
+                e.stopPropagation();
+                if (!galaxyActive || transitionInProgress) return;
+                
+                playPopSound();
+                
+                // Obtener coordenadas
+                let clientX, clientY;
+                if (e.touches) {
+                    clientX = e.touches[0].clientX;
+                    clientY = e.touches[0].clientY;
+                } else {
+                    clientX = e.clientX;
+                    clientY = e.clientY;
+                }
+                
+                // Crear explosión en la posición del clic
+                createBubbleExplosion(clientX, clientY);
+                
+                if (poppedCount + 1 === bubblesToPop) {
+                    transitionInProgress = true;
+                    
+                    this.classList.add('bubble-magic');
+                    void this.offsetWidth;
+                    
+                    requestAnimationFrame(() => {
+                        this.classList.add('fade-out');
+                        
+                        setTimeout(() => {
+                            this.remove();
+                            galaxyActive = false;
+                            cancelAnimationFrame(animationFrame);
+                            clearInterval(bubbleInterval);
+                            clearInterval(window.shootingStarInterval);
+                            galaxyOverlay.style.display = 'none';
+                            
+                            // Reproducir música 2 automáticamente
+                            if (!music1.paused) music1.pause();
+                            playMusic(music2, musicBtn);
+                            musicBtn.textContent = "⏸ Música 2";
+                            
+                            win();
+                        }, 250);
+                    });
+                    
+                    poppedCount++;
+                    bubbleCounter.textContent = `Burbujas restantes: 0`;
+                    
+                } else {
+                    this.style.transform = `scale(1.2)`;
+                    this.style.opacity = '0';
+                    
+                    setTimeout(() => {
+                        if (this.parentNode) {
+                            const index = bubbles.findIndex(b => b.el === this);
+                            if (index !== -1) bubbles.splice(index, 1);
+                            this.remove();
+                        }
+                    }, 80);
+                    
+                    poppedCount++;
+                    bubbleCounter.textContent = `Burbujas restantes: ${bubblesToPop - poppedCount}`;
+                }
+            };
+            
+            // Asignar eventos
+            bubbleEl.onclick = handleBubbleClick;
+            bubbleEl.ontouchstart = handleBubbleClick;
+            
+            container.appendChild(bubbleEl);
+            
+            const bubble = new Bubble(bubbleEl, startX, startY, vx, vy);
+            setTimeout(() => bubble.updateDimensions(), 10);
+            
+            bubbles.push(bubble);
+            return bubble;
+        }
+
+        // --- ANIMACIÓN BURBUJAS 60FPS ---
+        function animateBubbles(now) {
+            if (!galaxyActive) return;
+            
+            if (now - lastFrameTime >= FPS_INTERVAL) {
+                for (let bubble of bubbles) {
+                    bubble.update(now);
+                }
+                lastFrameTime = now;
+            }
+            
+            animationFrame = requestAnimationFrame(animateBubbles);
+        }
+
+        // --- ABRIR GALAXIA ---
+        function openGalaxy() {
+            poppedCount = 0;
+            galaxyActive = true;
+            bubbles = [];
+            
+            galaxyOverlay.style.display = 'block';
+            bubbleCounter.style.display = 'block';
+            bubbleCounter.textContent = 'Burbujas restantes: 21';
+            
+            galaxyContent.innerHTML = '';
+            
+            for (let i = 0; i < 18; i++) {
+                createBubbleWithPhysics(galaxyContent);
+            }
+            
+            lastFrameTime = performance.now();
+            animateBubbles(lastFrameTime);
+            
+            if (bubbleInterval) clearInterval(bubbleInterval);
+            bubbleInterval = setInterval(() => {
+                if (galaxyActive && galaxyOverlay.style.display === 'block' && !transitionInProgress) {
+                    createBubbleWithPhysics(galaxyContent);
+                } else {
+                    clearInterval(bubbleInterval);
+                }
+            }, 3500);
+        }
+
+        // --- WIN (CARTA FINAL) ---
+        function win() {
+            clearInterval(heartInterval);
+            clearInterval(bubbleInterval);
+            clearInterval(window.shootingStarInterval);
+            cancelAnimationFrame(animationFrame);
+            gameActive = false;
+            galaxyActive = false;
+            transitionInProgress = false;
+
+            document.body.innerHTML = `
+                <div style="display: flex; justify-content: center; align-items: center; min-height: 100vh; background: radial-gradient(circle at top, #ff9ac4, #ff4e8a, #c9184a); color:white; padding: 30px; position:relative; overflow:hidden;" id="finalContainer">
+                    <div class="final-message">
+                        <p>💕 "Gracias por otro año más de felicidad, de enojos, viajes y risas. Gracias porque a pesar de no tener nada, me aceptas tal y como soy. Gracias porque a pesar de mis emociones o malos tratos que siento que he hecho mal, aún me has querido junto a ti, y gracias por siempre darme ánimos y levantarme cuando me siento cansado. Te agradezco esos bonitos detalles tuyos y, como te dije: a pesar de que no tengo, tu me haces tenerlo todo." 💕</p>
+                        <p style="font-size: 2.2rem; margin-top:20px;">"Feliz día princesa"</p>
+                        <div class="signature">❤️ Te amo ❤️</div>
+                    </div>
+                    <button id="finalMusicBtn" class="secondary-music-btn">⏸ Música 2</button>
+                </div>
+            `;
+
+            const fBtn = document.getElementById('finalMusicBtn');
+            fBtn.onclick = () => {
+                if (music2.paused) {
+                    playMusic(music2, fBtn);
+                    fBtn.textContent = "⏸ Música 2";
+                } else {
+                    music2.pause();
+                    fBtn.textContent = "🎵 Música 2";
+                }
+            };
+            
+            // Soporte táctil para el botón final
+            fBtn.ontouchstart = (e) => {
+                e.preventDefault();
+                fBtn.onclick();
+            };
+
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.className = 'floating-heart-final';
+                heart.innerHTML = '❤️';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.fontSize = (Math.random() * 20 + 20) + 'px';
+                heart.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                document.getElementById('finalContainer').appendChild(heart);
+                setTimeout(() => heart.remove(), 7000);
+            }, 300);
+        }
+
+        galaxyOverlay.addEventListener('click', (e) => e.stopPropagation());
+        galaxyOverlay.addEventListener('touchstart', (e) => e.stopPropagation());
+        
+        // Inicializar audio para móvil al primer toque
+        document.body.addEventListener('touchstart', function initAudioTouch() {
+            initAudio();
+            document.body.removeEventListener('touchstart', initAudioTouch);
+        }, { once: true });
+    </script>
+</body>
+</html>
